@@ -6,10 +6,37 @@ app:
     tag: ""
     pullPolicy: IfNotPresent
 
-  # nginx listens on 8080 (web/nginx.conf), the app chart's default port.
+  # nginx listens on 8080 (web/nginx.conf), the chart's default port.
   service:
     port: 8080
 
   ingress:
     enabled: true
     host: mono-web.127.0.0.1.nip.io
+    className: ""
+
+  # resources:
+  #   requests:
+  #     cpu: 100m
+  #     memory: 128Mi
+  #   limits:
+  #     cpu: 500m
+  #     memory: 256Mi
+  resources: {}
+
+  healthCheck:
+    path: /health
+    livenessProbe:
+      initialDelaySeconds: 5
+      periodSeconds: 10
+    readinessProbe:
+      initialDelaySeconds: 3
+      periodSeconds: 5
+
+  env: {}
+
+  # Extra env sources (e.g. a Secret providing DATABASE_URL)
+  envFrom: []
+
+  # Extra init containers; strings are rendered with tpl, so `{{ .Values.app.image.tag }}` is the service's image tag
+  initContainers: []
