@@ -9,10 +9,10 @@ one that changes only `web/` pins only web.
 ```
 api/                 Go HTTP service (GET /health, GET /hello), no database
   Dockerfile
-  chart/             wrapper chart on badil's app chart (alias app)
+  chart/             Helm chart (Deployment, Service, Ingress), values under app
 web/                 static site served by nginx-unprivileged on port 8080
   Dockerfile
-  chart/             wrapper chart on badil's app chart (alias app)
+  chart/             Helm chart (Deployment, Service, Ingress), values under app
 .github/workflows/   CI: tests api, builds and pushes both images on every run
 ```
 
@@ -29,8 +29,8 @@ Each is tagged with the full commit SHA (the PR head SHA on pull requests) and `
 ## badil.yaml catalog entries
 
 A gitops repo declares the two services under `services` of its `badil.yaml`. Both charts
-alias the `app` chart, so the default `imageTagParam` (`app.image.tag`) and `hostParam`
-(`app.ingress.host`) apply and only `chart.path` is set:
+keep their values under `app:`, so the default `imageTagParam` (`app.image.tag`) and
+`hostParam` (`app.ingress.host`) apply and only `chart.path` is set:
 
 ```yaml
 services:
@@ -59,5 +59,5 @@ preview:
 (cd api && go test ./...)
 docker build -t demo-monorepo-api api
 docker build -t demo-monorepo-web web
-for c in api/chart web/chart; do helm dependency build $c && helm lint $c && helm template mono $c; done
+for c in api/chart web/chart; do helm lint $c && helm template mono $c; done
 ```
